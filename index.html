@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bulk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Bulk</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--card2:#1e2530;--line:#2a3340;--text:#eef1f5;--mute:#8b96a6;--acc:#4cc2ff;--acc2:#7cf0b5;--warn:#ffb454;--danger:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+header{padding:18px 18px 6px}
+header h1{margin:0;font-size:24px;letter-spacing:-.3px}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+main{padding:8px 14px 24px;max-width:640px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,17,22,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mute);padding:10px 0 8px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 4px;font-size:17px}
+.card h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.sub{color:var(--mute);font-size:13px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
+.pill{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#04202e}
+.ex{border-top:1px solid var(--line);padding:12px 0}
+.ex:first-of-type{border-top:0}
+.ex .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ex .n{font-weight:700}
+.ex .p{color:var(--acc2);font-size:13px;font-weight:700;white-space:nowrap}
+.ex .note{color:var(--mute);font-size:13px;margin-top:2px}
+.ex .last{color:var(--warn);font-size:12px;margin-top:2px}
+.sets{display:grid;grid-template-columns:28px 1fr 1fr 40px;gap:6px;margin-top:8px;align-items:center}
+.sets .h{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.sets .i{color:var(--mute);font-size:13px;text-align:center}
+input[type=number],input[type=text],input[type=date]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:16px;min-width:0}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+.chk{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:transparent;font-size:18px;display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--acc2);color:#062515;border-color:var(--acc2)}
+.btn{width:100%;background:var(--acc);color:#04202e;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;margin-top:12px}
+.btn.alt{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:10px 16px;font-size:14px;margin-top:0}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+tr.today td{background:rgba(76,194,255,.12)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi{background:var(--card2);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:20px}
+.kpi span{color:var(--mute);font-size:12px}
+.shop{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.shop:last-child{border-bottom:0}
+.shop.done .l{text-decoration:line-through;color:var(--mute)}
+.shop .l{flex:1}
+.shop .q{color:var(--mute);font-size:13px;text-align:right}
+.hist{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.hist:last-child{border-bottom:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--acc2);color:#062515;padding:10px 16px;border-radius:999px;font-weight:700;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.hide{display:none}
+textarea{width:100%;min-height:90px;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--mute);margin-right:4px}
+svg.chart{width:100%;height:140px;display:block}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Bulk</h1><p id="sub"></p></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+"use strict";
+/* ---------- DATA ---------- */
+var PLAN = [
+ {id:"d1", name:"Day 1", title:"Lower power + abs", blocks:[
+  {t:"Plyo block", ex:[
+   {id:"landing", n:"Landing drills", s:3, r:"5", note:"Jump up, land quietly, hold 2 s. Knees track over toes."},
+   {id:"pogo", n:"Pogo hops", s:3, r:"15", note:"Stiff ankles, tiny fast hops."},
+   {id:"boxstep", n:"Box jump, step down", s:3, r:"4", note:"Jump up, then STEP down. No hard landing."},
+   {id:"linehop", n:"Line hops, side to side", s:2, r:"10", note:"Low hurdle or a line on the floor."}]},
+  {t:"Power", ex:[
+   {id:"pen", n:"Standing penultimate-step jumps", s:5, r:"3", note:"Rest 90 s. Max intent. Stop if height drops."},
+   {id:"trapjump", n:"Trap bar jumps", s:5, r:"3", note:"Bare bar first. Add weight only if jump height stays the same."}]},
+  {t:"Strength", ex:[
+   {id:"fsquat", n:"Heel-elevated front squat (deep)", s:4, r:"6", note:"Heels on 2-3 cm plates. Controlled down, fast up, full depth."},
+   {id:"lcurl", n:"Lying hamstring curl", s:3, r:"10", note:"Superset with calf raise.", ss:"A"},
+   {id:"calf", n:"Standing calf raise", s:3, r:"12", note:"Full stretch at bottom, pause at top.", ss:"A"},
+   {id:"hlr", n:"Hanging leg raise", s:3, r:"10", note:""}]},
+  {t:"Joint finisher", ex:[
+   {id:"tib", n:"Tibialis raise", s:2, r:"15", note:"Heels on floor, toes up against a wall."},
+   {id:"spanish", n:"Spanish squat / wall sit hold", s:3, r:"30 s", note:"Easy on the patellar tendon.", unit:"s"}]}
+ ]},
+ {id:"d2", name:"Day 2", title:"Upper A: shoulders, upper chest, lats", blocks:[
+  {t:"Main", ex:[
+   {id:"incdb", n:"Incline dumbbell press (30 deg)", s:4, r:"8", note:"Superset with pull-up/pulldown.", ss:"A"},
+   {id:"pull", n:"Pull-up or lat pulldown", s:4, r:"8", note:"Lat width.", ss:"A"},
+   {id:"ohp", n:"Seated dumbbell shoulder press", s:3, r:"8", note:""},
+   {id:"lat", n:"Dumbbell or cable lateral raise", s:4, r:"15", note:"Main exercise for broad shoulders. Superset with row.", ss:"B"},
+   {id:"csrow", n:"Chest-supported row", s:3, r:"10", note:"", ss:"B"},
+   {id:"face", n:"Face pull or rear delt fly", s:3, r:"15", note:"Balances swimmer shoulders. Superset with crunch.", ss:"C"},
+   {id:"crunch", n:"Cable crunch", s:3, r:"12", note:"", ss:"C"}]}
+ ]},
+ {id:"d3", name:"Day 3", title:"Upper B: back, lats + jump tune-up", blocks:[
+  {t:"Plyo block (lighter)", ex:[
+   {id:"landing", n:"Landing drills", s:2, r:"5", note:"Jump up, land quietly, hold 2 s."},
+   {id:"pogo", n:"Pogo hops", s:2, r:"15", note:"Stiff ankles, tiny fast hops."},
+   {id:"boxstep", n:"Box jump, step down", s:2, r:"4", note:"Jump up, then STEP down."}]},
+  {t:"Power", ex:[
+   {id:"pen", n:"Standing penultimate-step jumps", s:3, r:"3", note:"Lower volume than Day 1."},
+   {id:"trapjump", n:"Trap bar jumps", s:3, r:"3", note:"Same load as Day 1."}]},
+  {t:"Main", ex:[
+   {id:"wpull", n:"Weighted or bodyweight pull-up", s:4, r:"6", note:"Superset with incline press.", ss:"A"},
+   {id:"incbb", n:"Incline barbell press or incline cable fly", s:3, r:"10", note:"Upper chest.", ss:"A"},
+   {id:"row1", n:"One-arm dumbbell or cable row", s:3, r:"10", note:"Lats and back. Superset with lateral raise.", ss:"B"},
+   {id:"lat3", n:"Lateral raise", s:3, r:"15", note:"", ss:"B"},
+   {id:"scurl", n:"Seated hamstring curl", s:3, r:"12", note:"Superset with seated calf raise.", ss:"C"},
+   {id:"scalf", n:"Seated calf raise", s:3, r:"15", note:"Works the soleus.", ss:"C"},
+   {id:"wheel", n:"Ab wheel", s:3, r:"10", note:""}]}
+ ]}
+];
+
+var MEALS = [
+ {m:"1. Breakfast", f:"3 eggs, 100 g dry oats cooked in 300 ml whole milk, 1 banana", k:"~900"},
+ {m:"2. Pre-workout (1+ hour before training)", f:"90 g dry pasta with 150 g tomato sauce (~75 g fast carbs)", k:"~370"},
+ {m:"3. Lunch", f:"120 g protein (see rotation), 400 g cooked white rice, 200 g tomato salad, 1 tbsp olive oil", k:"~880"},
+ {m:"4. Snack", f:"300 ml whole milk, 1 banana, 50 g granola or muesli (or 30 g nuts)", k:"~530"},
+ {m:"5. Dinner", f:"120 g dry pasta with 200 g tomato sauce, 120 g lean protein (see rotation)", k:"~670"}
+];
+var ROT = [
+ {d:1, n:"Mon", l:"Chicken + rice", v:"Lean beef + pasta"},
+ {d:2, n:"Tue", l:"Salmon + potatoes", v:"Turkey + rice"},
+ {d:3, n:"Wed", l:"Chicken + pasta", v:"Sea bream or sea bass + potatoes"},
+ {d:4, n:"Thu", l:"Lean beef + rice", v:"Chicken + pasta"},
+ {d:5, n:"Fri", l:"Tuna + rice", v:"Pork loin + potatoes"},
+ {d:6, n:"Sat", l:"Salmon + rice", v:"Lean beef + pasta"},
+ {d:0, n:"Sun", l:"Free meal (hit protein + carbs)", v:"Chicken + potatoes"}
+];
+var SHOP = [
+ ["Eggs","21 (two dozen)"],["Whole milk","5 litres"],["Bananas","14"],["Rolled oats","700 g"],
+ ["Granola or muesli","350 g"],["Dry pasta","1.5 kg"],["White rice (dry)","1 kg"],["Potatoes","2.2 kg"],
+ ["Tomato sauce or passata","2 kg"],["Fresh tomatoes","1.4 kg"],["Olive oil","1 bottle"],
+ ["Chicken breast","700 g"],["Lean beef","600 g"],["Salmon","400 g"],["Turkey","200 g"],
+ ["Sea bream or sea bass","~300 g"],["Tuna","2 cans or 150 g steak"],["Pork loin","200 g"]
+];
+var TIPS = [
+ "Leave 1-2 reps in reserve. Never train to failure.",
+ "Do the jump work first, when you are fresh.",
+ "Add the smallest weight jump once you hit the top reps on every set.",
+ "Pain under the kneecap or in the front of the shin: drop to landing drills and pogos for a week.",
+ "Only 2 sessions possible this week? Do Day 1 and Day 2."
+];
+
+/* ---------- STORAGE ---------- */
+var KEY = "bulkapp.v1";
+var S = load();
+function load(){
+  try{ var x = JSON.parse(localStorage.getItem(KEY)); if(x && typeof x==="object") return fill(x);}catch(e){}
+  return fill({});
+}
+function fill(x){
+  x.sessions = x.sessions || [];   // {date, day, entries:{exId:[{w,r,ok}]}}
+  x.drafts = x.drafts || {};       // dayId -> entries
+  x.weights = x.weights || [];     // {date, kg}
+  x.jumps = x.jumps || [];         // {date, reach, vert}
+  x.shop = x.shop || {};
+  x.tab = x.tab || "today";
+  x.day = x.day || "d1";
+  return x;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- HELPERS ---------- */
+function $(h){ var t=document.createElement("template"); t.innerHTML=h.trim(); return t.content.firstChild; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function fmt(d){ var p=d.split("-"); return p[2]+"/"+p[1]; }
+function toast(m){ var t=$('<div class="toast">'+esc(m)+'</div>'); document.body.appendChild(t); setTimeout(function(){t.remove();},1800); }
+function dayById(id){ return PLAN.filter(function(d){return d.id===id;})[0]; }
+function allEx(day){ var a=[]; day.blocks.forEach(function(b){ b.ex.forEach(function(e){a.push(e);}); }); return a; }
+function lastFor(dayId, exId){
+  for(var i=S.sessions.length-1;i>=0;i--){
+    var s=S.sessions[i];
+    if(s.day===dayId && s.entries[exId]){ return s; }
+  }
+  return null;
+}
+function lastText(dayId, ex){
+  var s=lastFor(dayId, ex.id); if(!s) return "";
+  var sets=s.entries[ex.id].filter(function(x){return x.w||x.r;});
+  if(!sets.length) return "";
+  return "Last ("+fmt(s.date)+"): "+sets.map(function(x){return (x.w||"-")+"x"+(x.r||"-");}).join(", ");
+}
+function suggestedDay(){
+  var w=new Date().getDay(); // 1 Mon, 3 Wed, 5 Fri
+  if(w===1) return "d1"; if(w===3) return "d2"; if(w===5) return "d3";
+  return null;
+}
+function avg(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+
+/* ---------- CHART ---------- */
+function chart(points, color, unit){
+  if(points.length<2) return '<p class="sub">Log at least 2 entries to see the chart.</p>';
+  var W=320,H=140,P=26;
+  var ys=points.map(function(p){return p.y;});
+  var mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys);
+  if(mn===mx){mn-=1;mx+=1;}
+  var pad=(mx-mn)*0.15; mn-=pad; mx+=pad;
+  var xs=function(i){return P+(W-2*P)*i/(points.length-1);};
+  var yv=function(v){return H-P-(H-2*P)*(v-mn)/(mx-mn);};
+  var d=points.map(function(p,i){return (i?"L":"M")+xs(i).toFixed(1)+" "+yv(p.y).toFixed(1);}).join(" ");
+  var dots=points.map(function(p,i){return '<circle cx="'+xs(i).toFixed(1)+'" cy="'+yv(p.y).toFixed(1)+'" r="3" fill="'+color+'"/>';}).join("");
+  var lab='<text x="'+P+'" y="'+(H-6)+'" fill="#8b96a6" font-size="10">'+fmt(points[0].x)+'</text><text x="'+(W-P)+'" y="'+(H-6)+'" fill="#8b96a6" font-size="10" text-anchor="end">'+fmt(points[points.length-1].x)+'</text>';
+  var ylab='<text x="4" y="'+(yv(ys[ys.length-1])-6).toFixed(1)+'" fill="'+color+'" font-size="11" font-weight="700">'+ys[ys.length-1]+unit+'</text>';
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lab+ylab+'</svg>';
+}
+
+/* ---------- VIEWS ---------- */
+var ICONS = {
+ today:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ plan:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
+ meals:'<svg viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M6 7h4M18 3c-2 2-3 5-3 8h3v10"/></svg>',
+ progress:'<svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>'
+};
+var TABS=[["today","Train"],["plan","Plan"],["meals","Meals"],["progress","Progress"]];
+
+function renderNav(){
+  var n=document.getElementById("nav"); n.innerHTML="";
+  TABS.forEach(function(t){
+    var b=$('<button class="'+(S.tab===t[0]?"on":"")+'">'+ICONS[t[0]]+'<span>'+t[1]+'</span></button>');
+    b.onclick=function(){ S.tab=t[0]; save(); render(); window.scrollTo(0,0); };
+    n.appendChild(b);
+  });
+}
+
+function render(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var titles={today:["Train","Log today's session"],plan:["Plan","Split, plyo and progression"],meals:["Meals","~3,350 kcal bulk plan"],progress:["Progress","Bodyweight and jump height"]};
+  document.getElementById("ttl").textContent=titles[S.tab][0];
+  document.getElementById("sub").textContent=titles[S.tab][1];
+  renderNav();
+  if(S.tab==="today") viewToday(app);
+  else if(S.tab==="plan") viewPlan(app);
+  else if(S.tab==="meals") viewMeals(app);
+  else viewProgress(app);
+}
+
+function viewToday(app){
+  var sug=suggestedDay();
+  var pills=$('<div class="pills"></div>');
+  PLAN.forEach(function(d){
+    var p=$('<button class="pill '+(S.day===d.id?"on":"")+'">'+d.name+(sug===d.id?" (today)":"")+'</button>');
+    p.onclick=function(){ S.day=d.id; save(); render(); };
+    pills.appendChild(p);
+  });
+  app.appendChild(pills);
+  var day=dayById(S.day);
+  var draft=S.drafts[day.id]=S.drafts[day.id]||{};
+  app.appendChild($('<div class="card"><h2>'+esc(day.title)+'</h2><div class="sub">Tick each set when done. Weight in kg (or seconds for holds). Your last numbers show under each exercise.</div></div>'));
+  day.blocks.forEach(function(b){
+    var card=$('<div class="card"><h2>'+esc(b.t)+'</h2></div>');
+    b.ex.forEach(function(ex){
+      var sets=draft[ex.id]=draft[ex.id]||[];
+      while(sets.length<ex.s) sets.push({w:"",r:"",ok:false});
+      var last=lastText(day.id, ex);
+      var wrap=$('<div class="ex"><div class="t"><span class="n">'+esc(ex.n)+(ex.ss?' <span class="tag">superset '+ex.ss+'</span>':'')+'</span><span class="p">'+ex.s+' x '+esc(ex.r)+'</span></div>'+(ex.note?'<div class="note">'+esc(ex.note)+'</div>':'')+(last?'<div class="last">'+esc(last)+'</div>':'')+'<div class="sets"><span class="h"></span><span class="h">'+(ex.unit==="s"?"Extra kg":"kg")+'</span><span class="h">'+(ex.unit==="s"?"Seconds":"Reps")+'</span><span class="h"></span></div></div>');
+      var grid=wrap.querySelector(".sets");
+      sets.forEach(function(st,i){
+        var idx=$('<span class="i">'+(i+1)+'</span>');
+        var w=$('<input type="number" inputmode="decimal" step="0.5" placeholder="-">'); w.value=st.w;
+        var r=$('<input type="number" inputmode="numeric" placeholder="-">'); r.value=st.r;
+        var c=$('<button class="chk '+(st.ok?"on":"")+'">&#10003;</button>');
+        w.oninput=function(){st.w=w.value;save();};
+        r.oninput=function(){st.r=r.value;save();};
+        c.onclick=function(){st.ok=!st.ok;c.className="chk "+(st.ok?"on":"");save();};
+        grid.appendChild(idx);grid.appendChild(w);grid.appendChild(r);grid.appendChild(c);
+      });
+      card.appendChild(wrap);
+    });
+    app.appendChild(card);
+  });
+  var fin=$('<button class="btn">Finish session and save</button>');
+  fin.onclick=function(){
+    var entries={}, any=false;
+    allEx(day).forEach(function(ex){
+      var s=(draft[ex.id]||[]).filter(function(x){return x.ok||x.w||x.r;});
+      if(s.length){entries[ex.id]=s;any=true;}
+    });
+    if(!any){toast("Nothing logged yet");return;}
+    S.sessions.push({date:today(),day:day.id,entries:entries});
+    S.drafts[day.id]={};
+    save(); toast("Session saved"); render(); window.scrollTo(0,0);
+  };
+  app.appendChild(fin);
+  var clr=$('<button class="btn alt">Clear this session without saving</button>');
+  clr.onclick=function(){ if(confirm("Clear the sets on this screen?")){S.drafts[day.id]={};save();render();} };
+  app.appendChild(clr);
+  var h=S.sessions.filter(function(s){return s.day===day.id;}).slice(-5).reverse();
+  if(h.length){
+    var hc=$('<div class="card"><h2>Recent '+esc(day.name)+' sessions</h2></div>');
+    h.forEach(function(s){
+      var n=0; Object.keys(s.entries).forEach(function(k){n+=s.entries[k].length;});
+      hc.appendChild($('<div class="hist"><span>'+fmt(s.date)+'</span><span class="sub">'+n+' sets logged</span></div>'));
+    });
+    app.appendChild(hc);
+  }
+}
+
+function viewPlan(app){
+  var c=$('<div class="card"><h2>Schedule</h2><div class="sub">Three non-consecutive days a week, for example Mon / Wed / Fri. About 45-50 minutes each. Supersets: do the paired exercises back to back.</div></div>');
+  app.appendChild(c);
+  PLAN.forEach(function(d){
+    var card=$('<div class="card"><h2>'+esc(d.name)+': '+esc(d.title)+'</h2></div>');
+    d.blocks.forEach(function(b){
+      card.appendChild($('<h3>'+esc(b.t)+'</h3>'));
+      var t='<table>';
+      b.ex.forEach(function(e){ t+='<tr><td>'+esc(e.n)+(e.ss?' <span class="tag">'+e.ss+'</span>':'')+'</td><td style="white-space:nowrap">'+e.s+' x '+esc(e.r)+'</td></tr>'; });
+      t+='</table>';
+      card.appendChild($(t));
+    });
+    app.appendChild(card);
+  });
+  app.appendChild($('<div class="card"><h2>Plyo progression</h2><table>'+
+   '<tr><td>Weeks 1-3</td><td>Plyo block as written. Easy effort. Stop a set if landings get loud or sloppy.</td></tr>'+
+   '<tr><td>Weeks 4-6</td><td>Add 1 set to each plyo exercise and raise the box a little.</td></tr>'+
+   '<tr><td>Week 7+</td><td>If knees feel fine, add depth drops: step off a low box, land, jump up. 3 x 3 on Day 1 only.</td></tr>'+
+   '<tr><td>Always</td><td>About 40-60 ground contacts per session in the early weeks. Easier week (half the sets) every 5-6 weeks.</td></tr></table></div>'));
+  var tc=$('<div class="card"><h2>Rules</h2></div>');
+  TIPS.forEach(function(t){ tc.appendChild($('<div class="shop"><span class="l">'+esc(t)+'</span></div>')); });
+  app.appendChild(tc);
+}
+
+function viewMeals(app){
+  app.appendChild($('<div class="card"><h2>Daily targets</h2><div class="kpis">'+
+   '<div class="kpi"><b>~3,300</b><span>kcal (maintenance 2,928)</span></div>'+
+   '<div class="kpi"><b>~150 g</b><span>protein</span></div>'+
+   '<div class="kpi"><b>~85 g</b><span>fat</span></div>'+
+   '<div class="kpi"><b>~480 g</b><span>carbs</span></div></div>'+
+   '<div class="sub" style="margin-top:8px">Weights are cooked unless marked dry. Move meal 2 so it ends 1+ hour before training.</div></div>'));
+  var t='<div class="card"><h2>Daily template</h2><table>';
+  MEALS.forEach(function(m){ t+='<tr><td><b>'+esc(m.m)+'</b><br><span class="sub">'+esc(m.f)+'</span></td><td style="white-space:nowrap">'+esc(m.k)+'</td></tr>'; });
+  t+='</table></div>';
+  app.appendChild($(t));
+  var w=new Date().getDay();
+  var r='<div class="card"><h2>Lunch and dinner rotation</h2><table><tr><th>Day</th><th>Lunch</th><th>Dinner</th></tr>';
+  ROT.forEach(function(x){ r+='<tr class="'+(x.d===w?"today":"")+'"><td><b>'+x.n+'</b></td><td>'+esc(x.l)+'</td><td>'+esc(x.v)+'</td></tr>'; });
+  r+='</table><div class="sub" style="margin-top:8px">Any fish works in place of sea bream or sea bass: tilapia, tuna, salmon, shrimp.</div></div>';
+  app.appendChild($(r));
+  var sc=$('<div class="card"><h2>Weekly shopping list</h2><div class="sub">Tap to tick off. Meat and fish are raw weights.</div></div>');
+  SHOP.forEach(function(it,i){
+    var on=!!S.shop[i];
+    var row=$('<div class="shop '+(on?"done":"")+'"><button class="chk '+(on?"on":"")+'">&#10003;</button><span class="l">'+esc(it[0])+'</span><span class="q">'+esc(it[1])+'</span></div>');
+    row.onclick=function(){ S.shop[i]=!S.shop[i]; save(); render(); };
+    sc.appendChild(row);
+  });
+  var rs=$('<button class="btn alt">Reset shopping list</button>');
+  rs.onclick=function(){S.shop={};save();render();};
+  sc.appendChild(rs);
+  app.appendChild(sc);
+  app.appendChild($('<div class="card"><h2>Adjusting</h2><div class="sub">Weigh yourself 3 times a week and compare weekly averages. Aim for +0.25-0.4 kg per week. No gain after 2 weeks: add ~200 kcal, mostly carbs (50 g extra dry rice or pasta at lunch and dinner). Gaining faster: remove ~200 kcal. Struggling to finish meals: drink part of them (milk).</div></div>'));
+}
+
+function viewProgress(app){
+  var wc=$('<div class="card"><h2>Bodyweight</h2></div>');
+  var row=$('<div class="row"><input type="date"><input type="number" inputmode="decimal" step="0.1" placeholder="kg"><button class="btn sm">Add</button></div>');
+  var inp=row.querySelectorAll("input"); inp[0].value=today();
+  row.querySelector("button").onclick=function(){
+    var kg=parseFloat(inp[1].value); if(!inp[0].value||!kg){toast("Enter date and kg");return;}
+    S.weights=S.weights.filter(function(x){return x.date!==inp[0].value;});
+    S.weights.push({date:inp[0].value,kg:kg}); S.weights.sort(function(a,b){return a.date<b.date?-1:1;});
+    save(); render();
+  };
+  wc.appendChild(row);
+  var ws=S.weights;
+  if(ws.length){
+    var last7=ws.slice(-7).map(function(x){return x.kg;});
+    var a7=avg(last7);
+    var prev=ws.slice(-14,-7).map(function(x){return x.kg;});
+    var delta=prev.length?(a7-avg(prev)):null;
+    wc.appendChild($('<div class="kpis" style="margin-top:10px"><div class="kpi"><b>'+ws[ws.length-1].kg+' kg</b><span>latest</span></div><div class="kpi"><b>'+a7.toFixed(1)+' kg</b><span>last-7-entries average</span></div>'+(delta!==null?'<div class="kpi"><b>'+(delta>=0?"+":"")+delta.toFixed(2)+' kg</b><span>vs previous 7 entries</span></div>':'')+'</div>'));
+    wc.appendChild($(chart(ws.map(function(x){return {x:x.date,y:x.kg};}),"#4cc2ff"," kg")));
+    ws.slice(-6).reverse().forEach(function(x){
+      var h=$('<div class="hist"><span>'+fmt(x.date)+' &nbsp; '+x.kg+' kg</span><button class="pill" style="padding:4px 10px;font-size:12px">delete</button></div>');
+      h.querySelector("button").onclick=function(){S.weights=S.weights.filter(function(y){return y!==x;});save();render();};
+      wc.appendChild(h);
+    });
+    wc.appendChild($('<div class="sub" style="margin-top:6px">Target: +0.25 to +0.4 kg per week on the weekly average.</div>'));
+  }
+  app.appendChild(wc);
+
+  var jc=$('<div class="card"><h2>Jump height</h2><div class="sub">Standing reach and max running vertical, in cm. Vertical = how far above your standing reach you touch.</div></div>');
+  var jr=$('<div class="row" style="margin-top:8px"><input type="date"><input type="number" inputmode="numeric" placeholder="reach cm"><input type="number" inputmode="numeric" placeholder="vert cm"></div>');
+  var ji=jr.querySelectorAll("input"); ji[0].value=today();
+  jc.appendChild(jr);
+  var jb=$('<button class="btn">Add jump test</button>');
+  jb.onclick=function(){
+    var reach=parseFloat(ji[1].value), vert=parseFloat(ji[2].value);
+    if(!ji[0].value||!vert){toast("Enter at least the vertical");return;}
+    S.jumps.push({date:ji[0].value,reach:reach||null,vert:vert}); S.jumps.sort(function(a,b){return a.date<b.date?-1:1;});
+    save(); render();
+  };
+  jc.appendChild(jb);
+  if(S.jumps.length){
+    var best=Math.max.apply(null,S.jumps.map(function(x){return x.vert;}));
+    var lj=S.jumps[S.jumps.length-1];
+    jc.appendChild($('<div class="kpis" style="margin-top:10px"><div class="kpi"><b>'+lj.vert+' cm</b><span>latest vertical</span></div><div class="kpi"><b>'+best+' cm</b><span>best vertical</span></div></div>'));
+    jc.appendChild($(chart(S.jumps.map(function(x){return {x:x.date,y:x.vert};}),"#7cf0b5"," cm")));
+    if(lj.reach){ jc.appendChild($('<div class="sub">Dunk check: you need hand height of roughly 315 cm. Standing reach '+lj.reach+' + vertical '+lj.vert+' = '+(lj.reach+lj.vert)+' cm, '+((lj.reach+lj.vert)>=315?"you are there.":(315-lj.reach-lj.vert)+' cm to go.')+'</div>')); }
+    S.jumps.slice(-5).reverse().forEach(function(x){
+      var h=$('<div class="hist"><span>'+fmt(x.date)+' &nbsp; '+x.vert+' cm'+(x.reach?' (reach '+x.reach+')':'')+'</span><button class="pill" style="padding:4px 10px;font-size:12px">delete</button></div>');
+      h.querySelector("button").onclick=function(){S.jumps=S.jumps.filter(function(y){return y!==x;});save();render();};
+      jc.appendChild(h);
+    });
+  }
+  app.appendChild(jc);
+
+  var bc=$('<div class="card"><h2>Backup</h2><div class="sub">Your data is stored only on this phone. Copy a backup now and then, or paste one to restore.</div></div>');
+  var ta=$('<textarea spellcheck="false"></textarea>');
+  var b1=$('<button class="btn alt">Show backup text</button>');
+  b1.onclick=function(){ta.value=JSON.stringify(S);ta.select();try{navigator.clipboard.writeText(ta.value);toast("Copied");}catch(e){}};
+  var b2=$('<button class="btn alt">Restore from pasted text</button>');
+  b2.onclick=function(){
+    try{ var x=JSON.parse(ta.value); if(!x||typeof x!=="object") throw 0; S=fill(x); save(); toast("Restored"); render(); }
+    catch(e){ toast("That text is not valid"); }
+  };
+  bc.appendChild(ta); bc.appendChild(b1); bc.appendChild(b2);
+  app.appendChild(bc);
+}
+
+render();
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
